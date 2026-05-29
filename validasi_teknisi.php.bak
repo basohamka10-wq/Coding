@@ -1,0 +1,116 @@
+<?php
+
+session_start();
+
+include "config/koneksi.php";
+
+if($_SESSION['role'] != 'admin'){
+    header("Location: login.php");
+    exit;
+}
+
+if(isset($_GET['id'])){
+    $id = $_GET['id'];
+    $aksi = isset($_GET['aksi']) ? $_GET['aksi'] : '';
+
+    if($aksi == 'approve'){
+        mysqli_query($koneksi,
+        "UPDATE users SET
+        status='approved'
+        WHERE id='$id'");
+    }
+
+    if($aksi == 'tolak'){
+        mysqli_query($koneksi,
+        "UPDATE users SET
+        status='ditolak'
+        WHERE id='$id'");
+    }
+
+    header("Location: validasi_teknisi.php");
+    exit;
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validasi Teknisi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-p6O1X+..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css" integrity="sha512-1s..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body { background: #f4f6f9; }
+        .page-header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    </style>
+</head>
+<body class="hold-transition sidebar-mini">
+<div class="wrapper">
+    <div class="content-wrapper">
+        <section class="content py-4">
+            <div class="container-fluid">
+                <div class="card">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <h3 class="card-title mb-0">Validasi Teknisi</h3>
+                        <a href="admin_dashboard.php" class="btn btn-dark"><i class="fas fa-arrow-left"></i> Kembali</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover table-striped m-0">
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>Email</th>
+                                    <th>No HP</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            <?php
+                            $query = mysqli_query($koneksi,
+                            "SELECT * FROM users
+                            WHERE role='teknisi'");
+
+                            while($data = mysqli_fetch_array($query)){
+                            ?>
+                                <tr>
+                                    <td><?php echo htmlspecialchars($data['nama']); ?></td>
+                                    <td><?php echo htmlspecialchars($data['email']); ?></td>
+                                    <td><?php echo htmlspecialchars(!empty($data['no_hp']) ? $data['no_hp'] : '-'); ?></td>
+                                    <td>
+                                        <?php if($data['status'] == 'pending'){ ?>
+                                            <span class="badge bg-warning text-dark">pending</span>
+                                        <?php } elseif($data['status'] == 'approved') { ?>
+                                            <span class="badge bg-success">approved</span>
+                                        <?php } else { ?>
+                                            <span class="badge bg-danger">ditolak</span>
+                                        <?php } ?>
+                                    </td>
+                                    <td>
+                                        <?php if($data['status'] == 'pending'){ ?>
+                                            <a class="btn btn-sm btn-success" href="validasi_teknisi.php?id=<?php echo $data['id']; ?>&aksi=approve"><i class="fas fa-check"></i> Approve</a>
+                                            <a class="btn btn-sm btn-danger" href="validasi_teknisi.php?id=<?php echo $data['id']; ?>&aksi=tolak"><i class="fas fa-times"></i> Tolak</a>
+                                        <?php } elseif($data['status'] == 'approved') { ?>
+                                            <span class="text-muted">Approved</span>
+                                        <?php } else { ?>
+                                            <span class="text-muted">Ditolak</span>
+                                        <?php } ?>
+                                    </td>
+                                </tr>
+                            <?php } ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4/jquery.min.js" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.bundle.min.js" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/js/adminlte.min.js" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</body>
+</html>
